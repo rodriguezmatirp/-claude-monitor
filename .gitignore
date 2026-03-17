@@ -30,3 +30,4 @@ client/.claude/
 *.swo
 .idea/
 .vscode/
+.playwright-mcp/
