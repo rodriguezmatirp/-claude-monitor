@@ -1,0 +1,32 @@
+# ─── Go / Server ───────────────────────────────────────────────
+server/claude-monitor
+server/*.test
+server/*.out
+server/vendor/
+
+# ─── Node / Frontend ───────────────────────────────────────────
+client/node_modules/
+client/dist/
+
+# ─── Environment / Secrets ─────────────────────────────────────
+.env
+.env.local
+server/.env
+server/.env.local
+
+# ─── Logs ──────────────────────────────────────────────────────
+*.log
+
+# ─── Screenshots ───────────────────────────────────────────────
+docs/screenshots/
+
+# ─── Claude / AI tooling ───────────────────────────────────────
+.claude/
+client/.claude/
+
+# ─── OS / Editor ───────────────────────────────────────────────
+.DS_Store
+*.swp
+*.swo
+.idea/
+.vscode/

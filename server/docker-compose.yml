@@ -1,0 +1,78 @@
+version: "3.9"
+
+# ╔══════════════════════════════════════════════════════════════════╗
+# ║   Claude Code Activity Monitor — docker-compose                  ║
+# ║                                                                  ║
+# ║   Usage:                                                         ║
+# ║     1. cp .env.example .env  (fill in API_KEY + ADMIN_KEY)       ║
+# ║     2. docker-compose up --build                                 ║
+# ║     3. Dashboard WS:  ws://localhost:8080/ws                     ║
+# ║        REST API:      http://localhost:8080/api/                 ║
+# ║        Health:        http://localhost:8080/health               ║
+# ╚══════════════════════════════════════════════════════════════════╝
+
+services:
+
+  # ── Backend ────────────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: claude-monitor:latest
+    container_name: claude-monitor
+    restart: unless-stopped
+
+    ports:
+      - "${PORT:-8080}:8080"
+
+    environment:
+      # ── Server
+      PORT:                  ${PORT:-8080}
+      HOST:                  "0.0.0.0"
+      READ_TIMEOUT_SEC:      ${READ_TIMEOUT_SEC:-15}
+      WRITE_TIMEOUT_SEC:     ${WRITE_TIMEOUT_SEC:-15}
+
+      # ── Auth (REQUIRED — override in .env)
+      API_KEY:               ${API_KEY:?API_KEY must be set in .env}
+
+      # ── Anthropic (optional — polling disabled if blank)
+      ANTHROPIC_ADMIN_KEY:   ${ANTHROPIC_ADMIN_KEY:-}
+      ANTHROPIC_BASE_URL:    ${ANTHROPIC_BASE_URL:-https://api.anthropic.com}
+      POLL_INTERVAL_SEC:     ${POLL_INTERVAL_SEC:-60}
+      USAGE_WINDOW_MINUTES:  ${USAGE_WINDOW_MINUTES:-60}
+
+      # ── CORS
+      ALLOWED_ORIGINS:       ${ALLOWED_ORIGINS:-*}
+
+      # ── Store
+      MAX_EVENTS:            ${MAX_EVENTS:-1000}
+      MAX_SESSIONS:          ${MAX_SESSIONS:-200}
+
+      # ── Filtering
+      FILTERED_EVENT_TYPES:  ${FILTERED_EVENT_TYPES:-}
+
+      # ── WebSocket
+      WS_WRITE_WAIT_SEC:     ${WS_WRITE_WAIT_SEC:-10}
+      WS_PONG_WAIT_SEC:      ${WS_PONG_WAIT_SEC:-60}
+      WS_PING_PERIOD_SEC:    ${WS_PING_PERIOD_SEC:-54}
+      WS_MAX_MSG_BYTES:      ${WS_MAX_MSG_BYTES:-1024}
+
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/health | grep -q 'ok'"]
+      interval: 30s
+      timeout:  5s
+      retries:  3
+      start_period: 5s
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    networks:
+      - monitor-net
+
+networks:
+  monitor-net:
+    driver: bridge
