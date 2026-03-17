@@ -2,6 +2,16 @@
 
 React + Vite frontend for the Claude Code Activity Monitor backend.
 
+## Screenshots
+
+| Dark mode | Light mode |
+|-----------|------------|
+| ![Dashboard — Dark Mode](../docs/screenshots/dashboard-dark.png) | ![Dashboard — Light Mode](../docs/screenshots/dashboard-light.png) |
+
+| Agents Graph | Sessions |
+|--------------|----------|
+| ![Agents Graph](../docs/screenshots/agents-graph.png) | ![Sessions](../docs/screenshots/sessions.png) |
+
 ## Quick Start
 
 ```bash

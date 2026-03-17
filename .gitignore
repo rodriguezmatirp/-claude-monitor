@@ -18,7 +18,7 @@ server/.env.local
 *.log
 
 # ─── Screenshots ───────────────────────────────────────────────
-docs/screenshots/
+# docs/screenshots/ — tracked in git
 
 # ─── Claude / AI tooling ───────────────────────────────────────
 client/.claude/
