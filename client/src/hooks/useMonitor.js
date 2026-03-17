@@ -19,6 +19,7 @@ export function useMonitor() {
   // Called when a new event arrives via WS
   const onEvent = useCallback(ev => {
     setEvents(prev => {
+      if (ev.id && prev.some(e => e.id === ev.id)) return prev;
       const next = [ev, ...prev];
       return next.length > MAX_EVENTS ? next.slice(0, MAX_EVENTS) : next;
     });
@@ -96,27 +97,57 @@ export function useMonitor() {
   const onSnapshot = useCallback(({ events: evs }) => {
     if (!evs?.length) return;
     setEvents(evs.slice(0, MAX_EVENTS));
+
+    // Build all derived state in one pass, then set state once each
+    const sessMap = {};
+    const agentSet = new Set();
+    const newTokenHist = [];
+    const newCostHist = [];
+
     evs.forEach(ev => {
+      if (ev.agent_id) {
+        if (ev.type === "SubagentStop" || ev.type === "SessionEnd") {
+          agentSet.delete(ev.agent_id);
+        } else {
+          agentSet.add(ev.agent_id);
+        }
+      }
       if (ev.session_id) {
-        setSessions(prev => {
-          const existing = prev[ev.session_id] || {
-            id: ev.session_id, status: "active",
-            started_at: ev.timestamp, agents: [],
-            total_tokens: 0, total_cost_usd: 0, event_count: 0,
-          };
-          return {
-            ...prev,
-            [ev.session_id]: {
-              ...existing,
-              event_count:    existing.event_count + 1,
-              total_tokens:   existing.total_tokens + (ev.input_tokens || 0) + (ev.output_tokens || 0),
-              total_cost_usd: existing.total_cost_usd + (ev.cost_usd || 0),
-              status: ev.type === "SessionEnd" ? "ended" : existing.status,
-            },
-          };
-        });
+        const existing = sessMap[ev.session_id] || {
+          id: ev.session_id, status: "active",
+          started_at: ev.timestamp, agents: [],
+          total_tokens: 0, total_cost_usd: 0, event_count: 0,
+        };
+        const updatedAgents = ev.agent_id && !existing.agents.includes(ev.agent_id)
+          ? [...existing.agents, ev.agent_id]
+          : existing.agents;
+        sessMap[ev.session_id] = {
+          ...existing,
+          event_count:    existing.event_count + 1,
+          total_tokens:   existing.total_tokens + (ev.input_tokens || 0) + (ev.output_tokens || 0),
+          total_cost_usd: existing.total_cost_usd + (ev.cost_usd || 0),
+          status: ev.type === "SessionEnd" ? "ended" : existing.status,
+          agents: updatedAgents,
+          agent_count: updatedAgents.length,
+        };
+      }
+      const toks = (ev.input_tokens || 0) + (ev.output_tokens || 0);
+      if (toks > 0) {
+        const label = new Date(ev.timestamp || Date.now())
+          .toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        newTokenHist.push({ t: label, v: toks, in: ev.input_tokens || 0, out: ev.output_tokens || 0 });
+      }
+      if (ev.cost_usd) {
+        const label = new Date(ev.timestamp || Date.now())
+          .toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        newCostHist.push({ t: label, v: ev.cost_usd });
       }
     });
+
+    setSessions(sessMap);
+    setActiveAgents(agentSet);
+    if (newTokenHist.length) setTokenHist(newTokenHist.slice(-MAX_TOK_HIST));
+    if (newCostHist.length) setCostHist(newCostHist.slice(-MAX_TOK_HIST));
   }, []);
 
   const reset = useCallback(() => {

@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"sync/atomic"
 	"time"
 )
 
@@ -19,8 +20,8 @@ type Poller struct {
 	store  *Store
 	client *http.Client
 	ticker *time.Ticker
-	done   chan struct{}
-	ok     bool // last poll succeeded
+	done chan struct{}
+	ok   atomic.Bool // last poll succeeded — atomic to avoid data race between poll goroutine and IsOK callers
 }
 
 func NewPoller(cfg *Config, store *Store) *Poller {
@@ -61,16 +62,16 @@ func (p *Poller) Stop() {
 	close(p.done)
 }
 
-func (p *Poller) IsOK() bool { return p.ok }
+func (p *Poller) IsOK() bool { return p.ok.Load() }
 
 // ── Poll ──────────────────────────────────────────────────────────────────────
 
 func (p *Poller) poll() {
 	if err := p.pollUsage(); err != nil {
 		log.Printf("[poller] usage poll error: %v", err)
-		p.ok = false
+		p.ok.Store(false)
 	} else {
-		p.ok = true
+		p.ok.Store(true)
 	}
 
 	if err := p.pollCost(); err != nil {

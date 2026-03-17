@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(go test:*)",
+      "Bash(go build:*)",
+      "WebSearch",
+      "Bash(source .env:*)",
+      "mcp__plugin_playwright_playwright__browser_take_screenshot",
+      "mcp__plugin_playwright_playwright__browser_click",
+      "mcp__plugin_playwright_playwright__browser_fill_form",
+      "mcp__plugin_playwright_playwright__browser_snapshot",
+      "Bash(curl -s \"http://localhost:8080/api/events?type=SubagentStart&limit=5\" -H \"Authorization: Bearer 402e9d64d0fa935b8e6bf7169b18c15e67a60ed81ee16b1fdf127f0e39f36a54\")",
+      "Bash(python3 -m json.tool)",
+      "Bash(curl -s \"http://localhost:8080/api/stats\" -H \"Authorization: Bearer 402e9d64d0fa935b8e6bf7169b18c15e67a60ed81ee16b1fdf127f0e39f36a54\")",
+      "Bash(curl -s \"http://localhost:8080/api/sessions\" -H \"Authorization: Bearer 402e9d64d0fa935b8e6bf7169b18c15e67a60ed81ee16b1fdf127f0e39f36a54\")",
+      "mcp__plugin_playwright_playwright__browser_navigate",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(npm install:*)"
+    ]
+  }
+}

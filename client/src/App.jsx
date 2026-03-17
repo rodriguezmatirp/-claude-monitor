@@ -190,7 +190,7 @@ export default function App() {
               ))}
               {monitor.tokenHist.length > 0 && (
                 <span style={{ marginLeft: "auto", fontSize: 9.5, fontFamily: "var(--font-mono)", color: "var(--muted)" }}>
-                  {fmt(monitor.stats?.total_tokens_in ?? 0 + monitor.stats?.total_tokens_out ?? 0)} total
+                  {fmt((monitor.stats?.total_tokens_in ?? 0) + (monitor.stats?.total_tokens_out ?? 0))} total
                 </span>
               )}
             </div>

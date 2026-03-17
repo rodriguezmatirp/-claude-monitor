@@ -21,24 +21,4 @@ export const FILTER_TABS = [
   { id: "usage",    label: "Usage"    },
 ];
 
-// Graph node definitions (matches backend agents)
-export const GRAPH_NODES = [
-  { id: "main",       x: 270, y: 155, r: 26, primary: true  },
-  { id: "Plan",       x: 270, y:  52, r: 20, primary: false },
-  { id: "Explore",    x: 420, y: 108, r: 20, primary: false },
-  { id: "Execute",    x: 420, y: 218, r: 20, primary: false },
-  { id: "Review",     x: 120, y: 218, r: 20, primary: false },
-  { id: "Synthesize", x: 120, y: 108, r: 20, primary: false },
-];
-
-export const GRAPH_EDGES = [
-  ["main", "Plan"],
-  ["main", "Explore"],
-  ["main", "Execute"],
-  ["main", "Review"],
-  ["main", "Synthesize"],
-  ["Plan", "Explore"],
-  ["Execute", "Review"],
-];
-
 export const WS_RECONNECT_DELAYS = [1000, 2000, 4000, 8000, 15000];

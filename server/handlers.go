@@ -120,6 +120,9 @@ func (h *Handlers) IngestEvent(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusBadRequest, "event type is required")
 		return
 	}
+	if ev.ID == "" {
+		ev.ID = newID()
+	}
 	ev.Source = "manual"
 
 	if ok := h.store.AddEvent(ev); !ok {

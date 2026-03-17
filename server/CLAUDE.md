@@ -20,7 +20,13 @@ cp .env.example .env   # then set API_KEY (and optionally ANTHROPIC_ADMIN_KEY)
 docker-compose up --build
 ```
 
-No test suite or linter is configured in this project.
+Run the test suite with:
+
+```bash
+go test ./...
+# With race detector:
+go test -race ./...
+```
 
 ## Architecture
 
