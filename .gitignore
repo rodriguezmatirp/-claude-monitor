@@ -21,7 +21,6 @@ server/.env.local
 docs/screenshots/
 
 # ─── Claude / AI tooling ───────────────────────────────────────
-.claude/
 client/.claude/
 
 # ─── OS / Editor ───────────────────────────────────────────────
